@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Savex Masti (CMIT) 2027 — Interactive Digital Invitation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0A2540;
+      --turquoise: #00B4D8;
+      --sky: #E0F7FA;
+      --orange: #FF6B00;
+      --yellow: #FFB800;
+      --pink: #FF3377;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #dff6ff 0%, #f0fbff 42%, #fff8eb 100%);
+      color: var(--navy);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-script {
+      font-family: 'Pacifico', cursive;
+    }
+
+    .tropical-hero {
+      background:
+        radial-gradient(circle at 85% 18%, rgba(255, 184, 0, 0.35), transparent 34%),
+        radial-gradient(circle at 15% 12%, rgba(255, 51, 119, 0.16), transparent 32%),
+        linear-gradient(135deg, #0077b6 0%, #00b4d8 48%, #48cae4 78%, #ffb703 135%);
+    }
+
+    .boarding-notch-left,
+    .boarding-notch-right {
+      position: relative;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(1.5deg); }
+    }
+
+    @keyframes planeGlide {
+      0% { transform: translateX(-12px) translateY(4px); }
+      50% { transform: translateX(10px) translateY(-5px); }
+      100% { transform: translateX(-12px) translateY(4px); }
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-10vh) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    .animate-float {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    .animate-plane {
+      animation: planeGlide 5s ease-in-out infinite;
+    }
+
+    .screen-panel {
+      display: none;
+      animation: fadeSlideIn 0.35s ease-out;
+    }
+
+    .screen-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .cta-btn {
+      background: linear-gradient(135deg, #FF6B00 0%, #FFB800 100%);
+      color: #0A2540;
+      box-shadow: 0 10px 25px -5px rgba(255, 107, 0, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 16px 32px -6px rgba(255, 107, 0, 0.55);
+      filter: brightness(1.03);
+    }
+
+    .cta-btn:active {
+      transform: translateY(0px) scale(0.99);
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      z-index: 60;
+      pointer-events: none;
+      border-radius: 3px;
+      animation: confettiFall linear forwards;
+    }
+
+    /* Hide number input spinners for cleaner calculator inputs */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="selection:bg-[#FFB800] selection:text-[#0A2540]">
+
+  <!-- Confetti Container (triggered on Screen 4) -->
+  <div id="confetti-layer" aria-hidden="true"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div class="rounded-full bg-[#0A2540] text-white px-5 py-2.5 text-xs sm:text-sm font-bold shadow-2xl border border-[#FFB800]/60">
+      <span id="toast-text">Updated</span>
+    </div>
+  </div>
+
+  <!-- Sticky Read-Only Navigation Header (NO Savex or HP logos) -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 border-b border-sky-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Home & Back Controls -->
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick="goToScreen(1)"
+          class="px-3 py-1.5 rounded-xl bg-[#0A2540] hover:bg-[#143b63] text-white text-xs font-extrabold tracking-wide transition flex items-center gap-1.5"
+          aria-label="Go to Home Invitation"
+        >
+          <span>🏠</span>
+          <span>Home</span>
+        </button>
+        <button
+          type="button"
+          id="btn-back"
+          onclick="goBack()"
+          class="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-[#0A2540] text-xs font-extrabold transition disabled:opacity-40 disabled:cursor-not-allowed"
+          aria-label="Go to Previous Screen"
+        >
+          ← Back
+        </button>
+      </div>
+
+      <!-- Step Indicator (01 – 04) -->
+      <nav aria-label="Campaign Screens" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full py-0.5">
+        <button type="button" data-step-btn="1" onclick="goToScreen(1)" class="step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition border">
+          01 – Invitation
+        </button>
+        <button type="button" data-step-btn="2" onclick="goToScreen(2)" class="step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition border">
+          02 – Qualification
+        </button>
+        <button type="button" data-step-btn="3" onclick="goToScreen(3)" class="step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition border">
+          03 – Points System
+        </button>
+        <button type="button" data-step-btn="4" onclick="goToScreen(4)" class="step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition border">
+          04 – Terms &amp; Conditions
+        </button>
+      </nav>
+    </div>
+
+    <!-- Visual Journey Progress Bar -->
+    <div class="w-full bg-sky-100 h-2">
+      <div id="journey-progress-bar" class="h-full bg-gradient-to-r from-[#00B4D8] via-[#FFB800] to-[#FF3377] transition-all duration-500" style="width: 25%"></div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-10 space-y-8">
+
+    <!-- =====================================================================
+         SCREEN 1: 01 – INVITATION (THE GRAND INVITATION)
+    ====================================================================== -->
+    <section id="screen-1" class="screen-panel active space-y-6">
+      <div class="tropical-hero rounded-3xl p-5 sm:p-8 lg:p-12 text-white shadow-2xl relative overflow-hidden border-4 border-white/70">
+        <!-- Decorative SVG Palm & Plane Accents -->
+        <svg class="hidden md:block absolute -right-10 -bottom-10 w-64 h-64 text-white/15 pointer-events-none" viewBox="0 0 200 200" fill="currentColor" aria-hidden="true">
+          <path d="M105 190 Q100 120 135 65 Q95 95 65 70 Q92 115 95 190 Z" />
+          <path d="M125 75 Q165 55 192 85 Q155 82 125 75 Z" />
+          <path d="M120 68 Q135 28 175 25 Q142 48 120 68 Z" />
+          <path d="M112 72 Q75 38 35 58 Q75 62 112 72 Z" />
+        </svg>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+          <!-- Left Copy -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="inline-flex flex-wrap items-center gap-2 rounded-full bg-[#FFB800] text-[#0A2540] px-4 py-1 text-xs font-black uppercase tracking-wider shadow">
+              <span>✈️</span>
+              <span>Welcome to Savex Masti 2027</span>
+            </div>
+
+            <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight drop-shadow-sm">
+              YOUR NEXT BIG ADVENTURE STARTS HERE!
+            </h1>
+
+            <div class="inline-block rounded-2xl bg-[#0A2540]/85 backdrop-blur px-5 py-3 border border-[#FFB800]/60 shadow-lg">
+              <p class="font-script text-2xl sm:text-4xl text-[#FFB800] tracking-wide">
+                SAVEX MASTI (CMIT) 2027
+              </p>
+              <p class="text-xs sm:text-sm font-bold text-sky-100 tracking-wider uppercase mt-1">
+                BUY HP. EARN POINTS. UNLOCK YOUR HOLIDAY!
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 p-4 sm:p-5 text-sm sm:text-base leading-relaxed space-y-2">
+              <p class="font-extrabold text-[#FFE066]">Dear Savex Partner,</p>
+              <p>
+                It's time to power up your HP Commercial Laptop and Desktop business and get ready for an exciting opportunity!
+              </p>
+              <p>
+                Achieve your business targets, earn qualification points and unlock your chance to be part of the Savex Masti 2027 celebration.
+              </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
+              <div class="rounded-xl bg-[#FF3377] text-white px-4 py-2.5 text-xs sm:text-sm font-black shadow-lg">
+                🔥 THE COUNTDOWN TO AN EXCITING JOURNEY BEGINS!
+              </div>
+              <div class="rounded-xl bg-[#0A2540] text-[#FFB800] px-4 py-2.5 text-xs sm:text-sm font-black border border-[#FFB800]/50">
+                📅 18 DECEMBER 2026 – 31 MARCH 2027
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button
+                type="button"
+                onclick="goToScreen(2)"
+                class="cta-btn w-full sm:w-auto px-7 py-4 rounded-2xl text-sm sm:text-base font-black uppercase tracking-wide"
+              >
+                CLICK HERE TO EXPLORE THE SCHEME →
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Vacation + HP Commercial Visual Showcase -->
+          <div class="lg:col-span-5 space-y-4">
+            <!-- Digital Passport & Boarding Pass Card -->
+            <div class="animate-float rounded-3xl bg-[#0A2540] text-white p-5 sm:p-6 shadow-2xl border-2 border-[#FFB800]">
+              <div class="flex items-center justify-between border-b border-dashed border-white/30 pb-3">
+                <div>
+                  <p class="text-[10px] uppercase tracking-[0.2em] text-[#FFB800] font-extrabold">Digital Passport</p>
+                  <p class="text-lg font-black">SAVEX MASTI 2027</p>
+                </div>
+                <span class="animate-plane text-3xl">✈️</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 py-4 text-xs">
+                <div class="rounded-xl bg-white/10 p-3">
+                  <p class="text-sky-200 uppercase text-[10px] font-bold">Scheme Period</p>
+                  <p class="font-black text-white mt-0.5">18 Dec 2026 – 31 Mar 2027</p>
+                </div>
+                <div class="rounded-xl bg-white/10 p-3">
+                  <p class="text-sky-200 uppercase text-[10px] font-bold">Eligible Line</p>
+                  <p class="font-black text-[#FFB800] mt-0.5">HP Commercial</p>
+                </div>
+              </div>
+
+              <!-- Beachside Travel Desk & HP Commercial Product Accent -->
+              <div class="rounded-2xl bg-gradient-to-r from-[#00B4D8]/30 to-[#FFB800]/25 border border-white/20 p-4 flex items-center gap-4">
+                <svg class="w-24 h-16 shrink-0" viewBox="0 0 140 96" fill="none" aria-label="HP Commercial Laptop on beachside desk">
+                  <rect x="8" y="72" width="124" height="12" rx="6" fill="#FFB800" />
+                  <rect x="26" y="16" width="88" height="54" rx="6" fill="#0F172A" stroke="#E2E8F0" stroke-width="3" />
+                  <rect x="32" y="22" width="76" height="42" rx="3" fill="#00B4D8" />
+                  <circle cx="70" cy="43" r="11" fill="#FFFFFF" />
+                  <text x="63" y="48" fill="#0A2540" font-size="13" font-weight="900" font-family="Inter, sans-serif">hp</text>
+                  <rect x="14" y="70" width="112" height="5" rx="2.5" fill="#F8FAFC" />
+                </svg>
+                <div class="text-xs space-y-1">
+                  <p class="font-black text-[#FFB800] uppercase tracking-wide">Beachside Desk Ready</p>
+                  <p class="text-white/90 leading-snug">
+                    🧳 Suitcase Tag • 🕶️ Shades • 📷 Camera • 💻 HP Commercial Laptops &amp; Desktops
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Journey Strip -->
+            <div class="rounded-2xl bg-white text-[#0A2540] p-4 shadow-lg flex items-center justify-between text-xs font-extrabold">
+              <span>🏖️ START YOUR JOURNEY</span>
+              <span class="text-[#FF6B00]">•••••➜</span>
+              <span>🌴 READY FOR MASTI</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SCREEN 2: 02 – QUALIFICATION (KNOW YOUR QUALIFICATION TARGET)
+    ====================================================================== -->
+    <section id="screen-2" class="screen-panel space-y-6">
+      <div class="rounded-3xl bg-white p-6 sm:p-10 shadow-xl border border-sky-100 space-y-7">
+        <div class="text-center max-w-3xl mx-auto space-y-3">
+          <span class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-sky-100 text-[#0A2540] text-xs font-black uppercase tracking-wider">
+            🎫 Boarding Pass Targets
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-black text-[#0A2540] tracking-tight">
+            YOUR BUSINESS TARGET IS YOUR PASSPORT TO MASTI!
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 font-medium">
+            Achieve the required qualification points by purchasing eligible HP Commercial Laptops and Desktops through Savex.
+          </p>
+        </div>
+
+        <!-- Two Travel-Ticket / Boarding-Pass Style Qualification Cards (NO achievement meter widget) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- CARD 1: ASIA -->
+          <div class="boarding-notch-left rounded-3xl bg-gradient-to-br from-[#0A2540] via-[#0077B6] to-[#00B4D8] text-white p-6 sm:p-8 shadow-xl border-2 border-[#00B4D8] flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between border-b border-dashed border-white/35 pb-4">
+                <div>
+                  <p class="text-[11px] uppercase tracking-[0.2em] text-[#FFE066] font-extrabold">Boarding Pass • Zone 01</p>
+                  <h3 class="text-2xl sm:text-3xl font-black mt-1">ASIA</h3>
+                </div>
+                <span class="text-3xl">🌏</span>
+              </div>
+
+              <div class="py-6 text-center">
+                <p class="text-xs uppercase tracking-widest text-white/80 font-bold">Qualification Target</p>
+                <p class="text-5xl sm:text-6xl font-black text-[#FFB800] mt-2 tracking-tight">1,250</p>
+                <p class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white mt-1">POINTS</p>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-dashed border-white/35 flex items-center justify-between text-xs font-bold text-white/90">
+              <span>PERIOD: 18 DEC 2026 – 31 MAR 2027</span>
+              <span>HP COMMERCIAL</span>
+            </div>
+          </div>
+
+          <!-- CARD 2: NON-ASIA -->
+          <div class="boarding-notch-right rounded-3xl bg-gradient-to-br from-[#0A2540] via-[#9D174D] to-[#FF3377] text-white p-6 sm:p-8 shadow-xl border-2 border-[#FF3377] flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between border-b border-dashed border-white/35 pb-4">
+                <div>
+                  <p class="text-[11px] uppercase tracking-[0.2em] text-[#FFE066] font-extrabold">Boarding Pass • Zone 02</p>
+                  <h3 class="text-2xl sm:text-3xl font-black mt-1">NON-ASIA</h3>
+                </div>
+                <span class="text-3xl">🌍</span>
+              </div>
+
+              <div class="py-6 text-center">
+                <p class="text-xs uppercase tracking-widest text-white/80 font-bold">Qualification Target</p>
+                <p class="text-5xl sm:text-6xl font-black text-[#FFB800] mt-2 tracking-tight">2,500</p>
+                <p class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white mt-1">POINTS</p>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-dashed border-white/35 flex items-center justify-between text-xs font-bold text-white/90">
+              <span>PERIOD: 18 DEC 2026 – 31 MAR 2027</span>
+              <span>HP COMMERCIAL</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[#FFF7ED] border-2 border-[#FFB800] p-4 text-center">
+          <p class="text-sm sm:text-base font-black text-[#FF6B00] tracking-wide">
+            EVERY PURCHASE TAKES YOU ONE STEP CLOSER TO YOUR DESTINATION!
+          </p>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+          <button
+            type="button"
+            onclick="goToScreen(1)"
+            class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-[#0A2540] text-sm font-black transition"
+          >
+            ← BACK TO INVITATION
+          </button>
+          <button
+            type="button"
+            onclick="goToScreen(3)"
+            class="cta-btn w-full sm:w-auto px-7 py-4 rounded-2xl text-sm sm:text-base font-black uppercase tracking-wide"
+          >
+            CLICK HERE TO DISCOVER THE POINTS SYSTEM →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SCREEN 3: 03 – POINTS SYSTEM + 2-COLUMN CALCULATOR
+    ====================================================================== -->
+    <section id="screen-3" class="screen-panel space-y-6">
+      <div class="rounded-3xl bg-white p-5 sm:p-8 lg:p-10 shadow-xl border border-sky-100 space-y-7">
+        <div class="text-center max-w-3xl mx-auto space-y-2.5">
+          <span class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-100 text-[#0A2540] text-xs font-black uppercase tracking-wider">
+            🪙 Points Matrix &amp; Estimator
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-black text-[#0A2540] tracking-tight">
+            SHOP SMART. EARN POINTS. GET CLOSER TO YOUR HOLIDAY!
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 font-medium">
+            Every eligible purchase brings you closer to your Savex Masti 2027 qualification target.
+          </p>
+        </div>
+
+        <!-- Separate Product Cards for BNB and BPC -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- BNB Card -->
+          <div class="rounded-3xl bg-gradient-to-br from-sky-50 to-white border-2 border-[#00B4D8]/40 p-5 sm:p-6 space-y-4 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between gap-3 border-b border-sky-200 pb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-[#0A2540] text-[#FFB800] flex items-center justify-center text-2xl shadow">
+                  💻
+                </div>
+                <div>
+                  <span class="text-[11px] font-black uppercase tracking-wider text-[#0077B6]">Product Category</span>
+                  <h3 class="text-lg sm:text-xl font-black text-[#0A2540]">BNB — HP Commercial Laptops</h3>
+                </div>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-[#0A2540] text-white">
+                    <th class="p-3 rounded-tl-xl font-extrabold">PRODUCT</th>
+                    <th class="p-3 font-extrabold">SERIES</th>
+                    <th class="p-3 font-extrabold text-center">BUY UNITS</th>
+                    <th class="p-3 rounded-tr-xl font-extrabold text-center bg-[#FF6B00]">GET POINTS</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-sky-100 font-semibold">
+                  <tr class="hover:bg-sky-50/80 transition">
+                    <td class="p-3 font-black text-[#0A2540]">BNB</td>
+                    <td class="p-3">ALL ALC</td>
+                    <td class="p-3 text-center font-extrabold">4</td>
+                    <td class="p-3 text-center"><span class="inline-block px-3 py-1 rounded-full bg-[#FFB800] text-[#0A2540] font-black">🪙 1</span></td>
+                  </tr>
+                  <tr class="hover:bg-sky-50/80 transition">
+                    <td class="p-3 font-black text-[#0A2540]">BNB</td>
+                    <td class="p-3">ALL PROBOOK &amp; 600</td>
+                    <td class="p-3 text-center font-extrabold">1</td>
+                    <td class="p-3 text-center"><span class="inline-block px-3 py-1 rounded-full bg-[#FFB800] text-[#0A2540] font-black">🪙 1</span></td>
+                  </tr>
+                  <tr class="hover:bg-sky-50/80 transition">
+                    <td class="p-3 font-black text-[#0A2540]">BNB</td>
+                    <td class="p-3">REST ELITEBOOKS</td>
+                    <td class="p-3 text-center font-extrabold">1</td>
+                    <td class="p-3 text-center"><span class="inline-block px-3 py-1 rounded-full bg-[#FF6B00] text-white font-black">🪙 2</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- BPC Card -->
+          <div class="rounded-3xl bg-gradient-to-br from-orange-50/70 to-white border-2 border-[#FF6B00]/40 p-5 sm:p-6 space-y-4 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between gap-3 border-b border-orange-200 pb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-[#FF6B00] text-white flex items-center justify-center text-2xl shadow">
+                  🖥️
+                </div>
+                <div>
+                  <span class="text-[11px] font-black uppercase tracking-wider text-[#FF6B00]">Product Category</span>
+                  <h3 class="text-lg sm:text-xl font-black text-[#0A2540]">BPC — HP Desktops &amp; AIO</h3>
+                </div>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-[#0A2540] text-white">
+                    <th class="p-3 rounded-tl-xl font-extrabold">PRODUCT</th>
+                    <th class="p-3 font-extrabold">SERIES</th>
+                    <th class="p-3 font-extrabold text-center">BUY UNITS</th>
+                    <th class="p-3 rounded-tr-xl font-extrabold text-center bg-[#FF6B00]">GET POINTS</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-orange-100 font-semibold">
+                  <tr class="hover:bg-orange-50/80 transition">
+                    <td class="p-3 font-black text-[#0A2540]">BPC</td>
+                    <td class="p-3">ALL 200 SERIES DESKTOP</td>
+                    <td class="p-3 text-center font-extrabold">2</td>
+                    <td class="p-3 text-center"><span class="inline-block px-3 py-1 rounded-full bg-[#FFB800] text-[#0A2540] font-black">🪙 1</span></td>
+                  </tr>
+                  <tr class="hover:bg-orange-50/80 transition">
+                    <td class="p-3 font-black text-[#0A2540]">BPC</td>
+                    <td class="p-3">REST ALL DT + AIO</td>
+                    <td class="p-3 text-center font-extrabold">1</td>
+                    <td class="p-3 text-center"><span class="inline-block px-3 py-1 rounded-full bg-[#FFB800] text-[#0A2540] font-black">🪙 1</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Message & Applicability Note -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-[#FFF7ED] border-2 border-[#FFB800] p-4 text-center flex items-center justify-center">
+            <p class="text-sm sm:text-base font-black text-[#FF6B00]">
+              MORE ELIGIBLE PURCHASES = MORE QUALIFICATION POINTS!
+            </p>
+          </div>
+          <div class="rounded-2xl bg-[#0A2540] text-white p-4 text-center flex items-center justify-center">
+            <p class="text-xs sm:text-sm font-extrabold text-[#FFE066]">
+              Scheme will be applicable only on buying of MOQ product &amp; 72R bid (Enterprise TBM).
+            </p>
+          </div>
+        </div>
+
+        <!-- Self-Service Points Calculator (2-Column Desktop Workspace + Sticky Summary) -->
+        <div id="points-calculator" class="rounded-3xl bg-gradient-to-br from-[#0A2540] via-[#0F355A] to-[#0077B6] text-white p-5 sm:p-7 shadow-xl border-2 border-[#FFB800]/70 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/15 pb-5">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFB800] text-[#0A2540] text-[11px] font-black uppercase tracking-wider">
+                🧮 Self-Service Calculator
+              </span>
+              <h3 class="text-xl sm:text-2xl font-black mt-2">Calculate Your Savex Masti Points</h3>
+              <p class="text-xs sm:text-sm text-white/80 mt-0.5">
+                Adjust BNB and BPC quantities on the left and track both ASIA and NON-ASIA targets live in the summary panel.
+              </p>
+            </div>
+
+            <button type="button" onclick="resetCalculator()" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-extrabold text-white transition shrink-0">
+              ↺ Reset Calculator
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <!-- Left Column: Grouped BNB & BPC Compact Input Grid -->
+            <div class="xl:col-span-7 space-y-5">
+              <!-- BNB Group -->
+              <div class="rounded-2xl bg-white/5 border border-white/15 p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-[#00B4D8] text-[#0A2540] text-xs font-black">BNB</span>
+                    <h4 class="text-sm sm:text-base font-extrabold text-white">HP Commercial Laptops</h4>
+                  </div>
+                  <span class="text-[11px] font-semibold text-white/70">3 eligible series</span>
+                </div>
+                <div id="calc-rows-bnb" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+              </div>
+
+              <!-- BPC Group -->
+              <div class="rounded-2xl bg-white/5 border border-white/15 p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-[#FF6B00] text-white text-xs font-black">BPC</span>
+                    <h4 class="text-sm sm:text-base font-extrabold text-white">HP Commercial Desktops &amp; AIO</h4>
+                  </div>
+                  <span class="text-[11px] font-semibold text-white/70">2 eligible series</span>
+                </div>
+                <div id="calc-rows-bpc" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+              </div>
+            </div>
+
+            <!-- Right Column: Sticky Live Summary Panel -->
+            <aside class="xl:col-span-5 xl:sticky xl:top-28 rounded-2xl bg-[#071B2F]/95 border border-white/20 p-5 space-y-4 shadow-2xl">
+              <div class="flex items-end justify-between gap-3 border-b border-white/15 pb-4">
+                <div>
+                  <p class="text-[11px] uppercase tracking-wider text-white/70 font-bold">Total Calculated Points</p>
+                  <p id="calc-total-points" class="text-4xl sm:text-5xl font-black text-[#FFB800] leading-none mt-1.5">0</p>
+                </div>
+                <span id="calc-active-skus-count" class="px-3 py-1 rounded-full bg-white/10 text-white/90 text-xs font-bold">
+                  0 active series
+                </span>
+              </div>
+
+              <!-- Side-by-Side ASIA & NON-ASIA Target Progress Cards -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="rounded-xl bg-white/5 border-2 border-[#00B4D8]/70 p-3.5 space-y-2">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] uppercase tracking-wider text-[#90E0EF] font-black">ASIA • 1,250</span>
+                    <span id="calc-asia-badge" class="px-2 py-0.5 rounded-full bg-white/15 text-white text-[10px] font-black">0%</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-[#04111E] overflow-hidden">
+                    <div id="calc-asia-bar" class="h-full rounded-full bg-gradient-to-r from-[#00B4D8] to-[#FFB800] transition-all duration-300" style="width: 0%"></div>
+                  </div>
+                  <p id="calc-asia-status" class="text-[11px] font-bold text-white/90">1,250 pts remaining</p>
+                </div>
+
+                <div class="rounded-xl bg-white/5 border-2 border-[#FF3377]/70 p-3.5 space-y-2">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[11px] uppercase tracking-wider text-[#FF85B3] font-black">NON-ASIA • 2,500</span>
+                    <span id="calc-nonasia-badge" class="px-2 py-0.5 rounded-full bg-white/15 text-white text-[10px] font-black">0%</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-[#04111E] overflow-hidden">
+                    <div id="calc-nonasia-bar" class="h-full rounded-full bg-gradient-to-r from-[#FF6B00] to-[#FF3377] transition-all duration-300" style="width: 0%"></div>
+                  </div>
+                  <p id="calc-nonasia-status" class="text-[11px] font-bold text-white/90">2,500 pts remaining</p>
+                </div>
+              </div>
+
+              <!-- Active SKU Breakdown Pills -->
+              <div class="space-y-2">
+                <p class="text-[11px] uppercase tracking-wider text-white/65 font-bold">Active Series Breakdown</p>
+                <div id="calc-breakdown-pills" class="flex flex-wrap gap-1.5 min-h-[30px]">
+                  <span class="text-xs text-white/50 italic">No units entered yet.</span>
+                </div>
+              </div>
+
+              <!-- Applicability & Estimate Disclaimer -->
+              <div class="rounded-xl bg-white/5 border border-white/10 p-3.5 text-[11px] text-white/80 space-y-1">
+                <p class="font-bold text-[#FFB800]">
+                  Applicable only on buying of MOQ product &amp; 72R bid (Enterprise TBM).
+                </p>
+                <p>
+                  Estimate only for planning purposes; not official qualification confirmation.
+                </p>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+          <button
+            type="button"
+            onclick="goToScreen(2)"
+            class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-[#0A2540] text-sm font-black transition"
+          >
+            ← BACK TO QUALIFICATION
+          </button>
+          <button
+            type="button"
+            onclick="goToScreen(4)"
+            class="cta-btn w-full sm:w-auto px-7 py-4 rounded-2xl text-sm sm:text-base font-black uppercase tracking-wide"
+          >
+            CLICK HERE TO VIEW TERMS &amp; CONDITIONS →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SCREEN 4: 04 – TERMS & CONDITIONS + CELEBRATION
+    ====================================================================== -->
+    <section id="screen-4" class="screen-panel space-y-6">
+      <div class="rounded-3xl bg-white p-6 sm:p-10 shadow-xl border border-sky-100 space-y-7">
+        <!-- Celebration Banner -->
+        <div class="rounded-3xl bg-gradient-to-r from-[#FF6B00] via-[#FFB800] to-[#FF3377] p-5 sm:p-7 text-center text-[#0A2540] shadow-lg">
+          <p class="text-xs font-black uppercase tracking-[0.2em] mb-1">🎉 Celebration Milestone</p>
+          <h2 class="text-2xl sm:text-4xl font-black tracking-tight">
+            YOU'RE ONE STEP CLOSER TO SAVEX MASTI!
+          </h2>
+          <p class="text-xs sm:text-sm font-bold mt-2 opacity-90">
+            Campaign animation for partner excitement — not a confirmation of actual qualification.
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="text-xl sm:text-3xl font-black text-[#0A2540] tracking-tight">
+            BEFORE YOU PACK YOUR BAGS, KNOW THE RULES!
+          </h3>
+
+          <ol class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm text-slate-700 font-medium">
+            <li class="rounded-2xl bg-sky-50 border border-sky-200 p-4">
+              <span class="font-black text-[#0A2540]">1. Scheme Name:</span> Savex Masti (CMIT) 2027.
+            </li>
+            <li class="rounded-2xl bg-sky-50 border border-sky-200 p-4">
+              <span class="font-black text-[#0A2540]">2. Applicable Partners:</span> Savex channel partners.
+            </li>
+            <li class="rounded-2xl bg-sky-50 border border-sky-200 p-4">
+              <span class="font-black text-[#0A2540]">3. Eligible Purchases:</span> HP Commercial Laptops and Desktops purchased through Savex.
+            </li>
+            <li class="rounded-2xl bg-sky-50 border border-sky-200 p-4">
+              <span class="font-black text-[#0A2540]">4. Scheme Start Date:</span> 18 December 2026.
+            </li>
+            <li class="rounded-2xl bg-sky-50 border border-sky-200 p-4">
+              <span class="font-black text-[#0A2540]">5. Scheme End Date:</span> 31 March 2027.
+            </li>
+            <li class="rounded-2xl bg-sky-50 border border-sky-200 p-4">
+              <span class="font-black text-[#0A2540]">6. Qualification Criteria:</span> Asia: 1,250 points; Non-Asia: 2,500 points.
+            </li>
+            <li class="rounded-2xl bg-sky-50 border border-sky-200 p-4">
+              <span class="font-black text-[#0A2540]">7. Scheme Applicability:</span> Only on buying of MOQ product &amp; 72R bid (Enterprise TBM).
+            </li>
+            <li class="rounded-2xl bg-sky-50 border border-sky-200 p-4">
+              <span class="font-black text-[#0A2540]">8. Points Calculation:</span> Points will be calculated according to the prescribed product-wise purchase matrix.
+            </li>
+          </ol>
+        </div>
+
+        <!-- Read-Only Placeholder Section for Officially Approved Terms -->
+        <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 space-y-2">
+          <h4 class="text-xs sm:text-sm font-black uppercase tracking-wider text-[#0A2540]">
+            ADDITIONAL TERMS &amp; CONDITIONS
+          </h4>
+          <p class="text-xs sm:text-sm text-slate-600">
+            [Placeholder for marketing team to insert officially approved additional terms &amp; conditions prior to campaign distribution.]
+          </p>
+        </div>
+
+        <!-- ONLY ONE Closing Navy CTA Card -->
+        <div class="rounded-3xl bg-[#0A2540] text-white p-6 sm:p-10 text-center space-y-4 shadow-2xl">
+          <h3 class="text-2xl sm:text-4xl font-black text-[#FFB800] tracking-tight">
+            YOUR NEXT ADVENTURE IS WAITING!
+          </h3>
+          <p class="text-sm sm:text-lg font-extrabold tracking-wide text-white">
+            POWER YOUR BUSINESS. ACHIEVE YOUR TARGET. GET READY FOR SAVEX MASTI 2027!
+          </p>
+          <div class="pt-1">
+            <button
+              type="button"
+              onclick="triggerConfetti(); showToast('Let’s make Savex Masti 2027 happen! 🎉');"
+              class="cta-btn px-8 py-4 rounded-2xl text-sm sm:text-base font-black uppercase tracking-wider"
+            >
+              LET'S MAKE IT HAPPEN! ✨
+            </button>
+          </div>
+          <p class="text-xs sm:text-sm text-sky-200 pt-2">
+            Savex Sales Team Contact: [Insert Regional Manager / Desk Email &amp; Phone Placeholder]
+          </p>
+        </div>
+
+        <!-- Final Campaign Line -->
+        <p class="text-center text-xs sm:text-sm font-black uppercase tracking-wider text-[#0A2540] pt-1">
+          YOUR BUSINESS POWERS THE JOURNEY. YOUR ACHIEVEMENT UNLOCKS THE MASTI!
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+          <button
+            type="button"
+            onclick="goToScreen(3)"
+            class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-[#0A2540] text-sm font-black transition"
+          >
+            ← BACK TO POINTS SYSTEM
+          </button>
+          <button
+            type="button"
+            onclick="goToScreen(1)"
+            class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#00B4D8] hover:bg-[#0096c7] text-[#0A2540] text-sm font-black transition"
+          >
+            🏠 RETURN TO INVITATION
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Prescribed product-wise points matrix (strictly read-only)
+    const MATRIX_ROWS = [
+      { id: 'bnb-alc', product: 'BNB', series: 'ALL ALC', buyUnits: 4, points: 1 },
+      { id: 'bnb-probook', product: 'BNB', series: 'ALL PROBOOK & 600', buyUnits: 1, points: 1 },
+      { id: 'bnb-elite', product: 'BNB', series: 'REST ELITEBOOKS', buyUnits: 1, points: 2 },
+      { id: 'bpc-200', product: 'BPC', series: 'ALL 200 SERIES DESKTOP', buyUnits: 2, points: 1 },
+      { id: 'bpc-rest', product: 'BPC', series: 'REST ALL DT + AIO', buyUnits: 1, points: 1 }
+    ];
+
+    // In-memory state only (no localStorage persistence)
+    let currentScreen = 1;
+    const historyStack = [1];
+    const calcUnits = {};
+    let confettiFiredForScreen4 = false;
+
+    function goToScreen(targetScreen, pushHistory = true) {
+      const clamped = Math.max(1, Math.min(4, Number(targetScreen) || 1));
+      currentScreen = clamped;
+
+      if (pushHistory && historyStack[historyStack.length - 1] !== clamped) {
+        historyStack.push(clamped);
+      }
+
+      document.querySelectorAll('.screen-panel').forEach((panel, idx) => {
+        panel.classList.toggle('active', idx + 1 === clamped);
+      });
+
+      document.querySelectorAll('[data-step-btn]').forEach((btn) => {
+        const step = Number(btn.getAttribute('data-step-btn'));
+        const isActive = step === clamped;
+        btn.className = isActive
+          ? 'step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition border bg-[#0A2540] text-[#FFB800] border-[#0A2540] shadow'
+          : 'step-pill px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap transition border bg-white text-[#0A2540] border-sky-200 hover:bg-sky-50';
+      });
+
+      const backBtn = document.getElementById('btn-back');
+      if (backBtn) {
+        backBtn.disabled = historyStack.length <= 1 && clamped === 1;
+      }
+
+      const progressBar = document.getElementById('journey-progress-bar');
+      if (progressBar) {
+        progressBar.style.width = `${clamped * 25}%`;
+      }
+
+      if (clamped === 4 && !confettiFiredForScreen4) {
+        confettiFiredForScreen4 = true;
+        triggerConfetti();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goBack() {
+      if (historyStack.length > 1) {
+        historyStack.pop();
+        const prev = historyStack[historyStack.length - 1];
+        goToScreen(prev, false);
+      } else if (currentScreen > 1) {
+        goToScreen(currentScreen - 1, false);
+      }
+    }
+
+    function renderCalculatorRows() {
+      const bnbContainer = document.getElementById('calc-rows-bnb');
+      const bpcContainer = document.getElementById('calc-rows-bpc');
+
+      const buildCards = (rows) => rows.map((row) => {
+        const units = calcUnits[row.id] || 0;
+        const slabs = Math.floor(units / row.buyUnits);
+        const earned = slabs * row.points;
+        const leftover = units % row.buyUnits;
+        const neededForNext = leftover === 0 ? 0 : row.buyUnits - leftover;
+
+        return `
+          <div class="rounded-xl bg-white text-[#0A2540] p-3.5 shadow-sm flex flex-col justify-between gap-3 border border-slate-100">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-black text-xs sm:text-sm leading-snug truncate" title="${row.series}">${row.series}</p>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-extrabold">
+                  ${row.buyUnits}u = ${row.points}pt
+                </span>
+              </div>
+              <span id="calc-earned-${row.id}" class="shrink-0 px-2.5 py-1 rounded-full bg-[#FFF7ED] border border-[#FF6B00]/30 text-xs font-black text-[#FF6B00]">
+                🪙 ${earned.toLocaleString()}
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="stepCalcUnits('${row.id}', -1)" aria-label="Decrease ${row.series} units" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-black text-base leading-none transition">−</button>
+                <input
+                  id="calc-input-${row.id}"
+                  type="number"
+                  min="0"
+                  step="1"
+                  value="${units}"
+                  oninput="setCalcUnits('${row.id}', this.value)"
+                  aria-label="${row.series} units"
+                  class="w-16 h-8 rounded-lg border-2 border-slate-200 focus:border-[#FF6B00] focus:outline-none text-center font-black text-xs sm:text-sm"
+                />
+                <button type="button" onclick="stepCalcUnits('${row.id}', 1)" aria-label="Increase ${row.series} units" class="w-8 h-8 rounded-lg bg-[#0A2540] hover:bg-[#163b61] text-white font-black text-base leading-none transition">+</button>
+              </div>
+
+              <span id="calc-leftover-${row.id}" class="text-[10px] font-semibold text-slate-500 text-right leading-tight">
+                ${leftover === 0 ? 'Slab aligned' : `+${neededForNext}u for next pt`}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (bnbContainer) bnbContainer.innerHTML = buildCards(MATRIX_ROWS.filter((r) => r.product === 'BNB'));
+      if (bpcContainer) bpcContainer.innerHTML = buildCards(MATRIX_ROWS.filter((r) => r.product === 'BPC'));
+    }
+
+    function stepCalcUnits(id, delta) {
+      const current = calcUnits[id] || 0;
+      const next = Math.max(0, current + delta);
+      calcUnits[id] = next;
+      const input = document.getElementById(`calc-input-${id}`);
+      if (input) input.value = String(next);
+      updateCalculatorRow(id);
+      updateCalculatorSummary();
+    }
+
+    function setCalcUnits(id, rawValue) {
+      const parsed = Math.max(0, Math.floor(Number(rawValue) || 0));
+      calcUnits[id] = parsed;
+      updateCalculatorRow(id);
+      updateCalculatorSummary();
+    }
+
+    function updateCalculatorRow(id) {
+      const row = MATRIX_ROWS.find((r) => r.id === id);
+      if (!row) return;
+      const units = calcUnits[id] || 0;
+      const slabs = Math.floor(units / row.buyUnits);
+      const earned = slabs * row.points;
+      const leftover = units % row.buyUnits;
+      const neededForNext = leftover === 0 ? 0 : row.buyUnits - leftover;
+
+      const earnedEl = document.getElementById(`calc-earned-${id}`);
+      const leftoverEl = document.getElementById(`calc-leftover-${id}`);
+      if (earnedEl) earnedEl.textContent = `🪙 ${earned.toLocaleString()}`;
+      if (leftoverEl) {
+        leftoverEl.textContent = leftover === 0 ? 'Slab aligned' : `+${neededForNext}u for next pt`;
+      }
+    }
+
+    function updateCalculatorSummary() {
+      const totalPoints = MATRIX_ROWS.reduce((sum, row) => {
+        const units = calcUnits[row.id] || 0;
+        return sum + Math.floor(units / row.buyUnits) * row.points;
+      }, 0);
+
+      const totalEl = document.getElementById('calc-total-points');
+      if (totalEl) totalEl.textContent = totalPoints.toLocaleString();
+
+      const activeRows = MATRIX_ROWS.filter((row) => (calcUnits[row.id] || 0) > 0);
+      const activeCountEl = document.getElementById('calc-active-skus-count');
+      if (activeCountEl) {
+        activeCountEl.textContent = `${activeRows.length} active series`;
+      }
+
+      const pillsEl = document.getElementById('calc-breakdown-pills');
+      if (pillsEl) {
+        if (activeRows.length === 0) {
+          pillsEl.innerHTML = '<span class="text-xs text-white/50 italic">No units entered yet.</span>';
+        } else {
+          pillsEl.innerHTML = activeRows.map((row) => {
+            const units = calcUnits[row.id] || 0;
+            const pts = Math.floor(units / row.buyUnits) * row.points;
+            return `<span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/15 text-[11px] font-bold text-white">${row.series}: ${units}u → <strong class="text-[#FFB800]">${pts}pt</strong></span>`;
+          }).join('');
+        }
+      }
+
+      const zones = [
+        { key: 'asia', target: 1250 },
+        { key: 'nonasia', target: 2500 }
+      ];
+
+      zones.forEach(({ key, target }) => {
+        const pct = Math.min(100, Math.round((totalPoints / target) * 100));
+        const remaining = Math.max(0, target - totalPoints);
+        const unlocked = totalPoints >= target;
+
+        const barEl = document.getElementById(`calc-${key}-bar`);
+        const badgeEl = document.getElementById(`calc-${key}-badge`);
+        const statusEl = document.getElementById(`calc-${key}-status`);
+
+        if (barEl) barEl.style.width = `${pct}%`;
+        if (badgeEl) {
+          badgeEl.textContent = unlocked ? 'UNLOCKED' : `${pct}%`;
+          badgeEl.className = unlocked
+            ? 'px-2 py-0.5 rounded-full bg-emerald-400 text-[#0A2540] text-[10px] font-black'
+            : 'px-2 py-0.5 rounded-full bg-white/15 text-white text-[10px] font-black';
+        }
+        if (statusEl) {
+          statusEl.textContent = unlocked
+            ? `+${(totalPoints - target).toLocaleString()} pts over target`
+            : `${remaining.toLocaleString()} pts remaining`;
+        }
+      });
+    }
+
+    function resetCalculator() {
+      MATRIX_ROWS.forEach((row) => {
+        calcUnits[row.id] = 0;
+        const input = document.getElementById(`calc-input-${row.id}`);
+        if (input) input.value = '0';
+        updateCalculatorRow(row.id);
+      });
+      updateCalculatorSummary();
+      showToast('Calculator reset to 0 units');
+    }
+
+    function triggerConfetti() {
+      const layer = document.getElementById('confetti-layer');
+      if (!layer) return;
+      const colors = ['#FF6B00', '#FFB800', '#00B4D8', '#FF3377', '#0A2540', '#22C55E'];
+
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.width = `${6 + Math.random() * 8}px`;
+        piece.style.height = `${10 + Math.random() * 10}px`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = `${2.2 + Math.random() * 2.2}s`;
+        piece.style.animationDelay = `${Math.random() * 0.6}s`;
+        layer.appendChild(piece);
+
+        setTimeout(() => piece.remove(), 5000);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toast-text');
+      if (!toast || !text) return;
+      text.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      MATRIX_ROWS.forEach((r) => { calcUnits[r.id] = 0; });
+      renderCalculatorRows();
+      updateCalculatorSummary();
+      goToScreen(1, false);
+    });
+  </script>
+</body>
+</html>
